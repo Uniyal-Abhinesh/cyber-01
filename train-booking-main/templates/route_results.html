@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <title>Route Results</title>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>Route Results</h1>
+            <div class="user-info">
+                <span class="welcome">Welcome, {{ username }}!</span>
+                <div class="header-links">
+                    <a href="{{ url_for('dashboard', username=username) }}" class="btn-link">Back to Dashboard</a>
+                    <a href="{{ url_for('my_tickets', username=username) }}" class="btn-link">My Tickets</a>
+                    <a href="{{ url_for('logout') }}" class="btn-link logout">Logout</a>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flash-messages">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <div class="route-info">
+            <h2>Shortest Route</h2>
+            <div class="route-path">
+                <p><strong>Route:</strong></p>
+                <div class="station-list">
+                    {% if route_info.path|length > 1 %}
+                        {% for station in route_info.path %}
+                            <span class="station">{{ station[2] }} ({{ station[1] }})</span>
+                            {% if not loop.last %}
+                                <span class="arrow">→</span>
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        <div class="error-message">Invalid route. Please select different source and destination stations.</div>
+                    {% endif %}
+                </div>
+                {% if route_info.path|length > 1 %}
+                <p class="total-cost">
+                    <strong>Total {{ 'Distance' if route_info.metric == 'distance' else 'Travel Time' }}:</strong>
+                    {{ "%.2f"|format(route_info.total_cost) }}
+                    {% if route_info.metric == 'distance' %}
+                        km
+                    {% else %}
+                        minutes
+                    {% endif %}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="trains-container">
+            <h2>Available Trains</h2>
+            {% if route_info.trains %}
+                <div class="trains-list">
+                    {% for train in route_info.trains %}
+                        <div class="train-card">
+                            <div class="train-header">
+                                <h3>{{ train[2] }} ({{ train[1] }})</h3>
+                                <span class="train-type">{{ train[3] }}</span>
+                            </div>
+                            <div class="train-details">
+                                <p><strong>From:</strong> {{ train[4] }}</p>
+                                <p><strong>To:</strong> {{ train[5] }}</p>
+                                <p><strong>Departure:</strong> {{ train[6] }}</p>
+                                <p><strong>Arrival:</strong> {{ train[7] }}</p>
+                                <p class="fare"><strong>Fare:</strong> ₹{{ train[8] }}</p>
+                            </div>
+                            <form action="{{ url_for('book_ticket') }}" method="POST" class="book-form">
+                                <input type="hidden" name="username" value="{{ username }}">
+                                <input type="hidden" name="train_id" value="{{ train[0] }}">
+                                <input type="hidden" name="source_station_id" value="{{ source_id }}">
+                                <input type="hidden" name="destination_station_id" value="{{ destination_id }}">
+                                <input type="hidden" name="fare" value="{{ train[8] }}">
+                                <div class="form-group">
+                                    <label for="passenger_name_{{ train[0] }}">Passenger Name:</label>
+                                    <input type="text" id="passenger_name_{{ train[0] }}" name="passenger_name" value="{{ username }}" required placeholder="Enter passenger name">
+                                    <small class="form-help">You can change this if booking for someone else</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="journey_date_{{ train[0] }}">Journey Date:</label>
+                                    <input type="date" id="journey_date_{{ train[0] }}" name="journey_date" required min="{{ date_today }}">
+                                    <small class="form-help">Select your travel date</small>
+                                </div>
+                                <button type="submit" class="btn-primary">Book Ticket</button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-trains">
+                    <p>No trains available for this route.</p>
+                    <p class="help-text">Try searching for a different route or check back later for available trains.</p>
+                    <a href="{{ url_for('dashboard', username=username) }}" class="btn-primary">Search Again</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <title>My Tickets</title>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>My Tickets</h1>
+            <div class="user-info">
+                <span class="welcome">Welcome, {{ username }}!</span>
+                <div class="header-links">
+                    <a href="{{ url_for('dashboard', username=username) }}" class="btn-link">Dashboard</a>
+                    <a href="{{ url_for('logout') }}" class="btn-link logout">Logout</a>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flash-messages">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <div class="tickets-container">
+            {% if tickets %}
+                <div class="tickets-list">
+                    {% for ticket in tickets %}
+                        <div class="ticket-card">
+                            <div class="ticket-header">
+                                <h3>Ticket ID: {{ ticket[0] }}</h3>
+                                <span class="ticket-status status-{{ ticket[9]|lower if ticket[9] else 'confirmed' }}">
+                                    {{ ticket[9] if ticket[9] else 'Confirmed' }}
+                                </span>
+                            </div>
+                            <div class="ticket-details">
+                                <p><strong>Passenger Name:</strong> {{ ticket[1] }}</p>
+                                <p><strong>Train:</strong> {{ ticket[2] }} - {{ ticket[3] }}</p>
+                                <p><strong>Route:</strong> {{ ticket[4] }} → {{ ticket[5] }}</p>
+                                <p><strong>Journey Date:</strong> {{ ticket[6] }}</p>
+                                <p><strong>Seat Number:</strong> {{ ticket[7] }}</p>
+                                <p class="fare"><strong>Fare:</strong> ₹{{ ticket[8] }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="no-tickets">You don't have any booked tickets yet.</p>
+                <a href="{{ url_for('dashboard', username=username) }}" class="btn-primary">Book a Ticket</a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+

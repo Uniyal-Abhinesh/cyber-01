@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+    <title>Train Booking Dashboard</title>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <h1>Train Booking Dashboard</h1>
+            <div class="user-info">
+                <span class="welcome">Welcome, {{ username }}!</span>
+                <div class="header-links">
+                    <a href="{{ url_for('my_tickets', username=username) }}" class="btn-link">My Tickets</a>
+                    <a href="{{ url_for('logout') }}" class="btn-link logout">Logout</a>
+                </div>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flash-messages">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <div class="search-container">
+            <h2>Find Your Route</h2>
+            <form action="{{ url_for('find_route') }}" method="POST" class="search-form">
+                <input type="hidden" name="username" value="{{ username }}">
+
+                <div class="form-group">
+                    <label for="source_station">Source Station:</label>
+                    <select id="source_station" name="source_station" required onchange="updateDestinationOptions()">
+                        <option value="">Select Source Station</option>
+                        {% for station in stations %}
+                            <option value="{{ station[0] }}">{{ station[1] }} - {{ station[2] }}, {{ station[3] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="destination_station">Destination Station:</label>
+                    <select id="destination_station" name="destination_station" required>
+                        <option value="">Select Destination Station</option>
+                        {% for station in stations %}
+                            <option value="{{ station[0] }}">{{ station[1] }} - {{ station[2] }}, {{ station[3] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="metric">Optimize by:</label>
+                    <select id="metric" name="metric">
+                        <option value="distance">Distance</option>
+                        <option value="time">Travel Time</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-primary" onclick="return validateStations()">Find Route</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function validateStations() {
+            const source = document.getElementById('source_station').value;
+            const destination = document.getElementById('destination_station').value;
+            
+            if (source === destination && source !== '') {
+                alert('Source and destination stations cannot be the same. Please select different stations.');
+                return false;
+            }
+            return true;
+        }
+
+        function updateDestinationOptions() {
+            const sourceSelect = document.getElementById('source_station');
+            const destSelect = document.getElementById('destination_station');
+            const selectedSource = sourceSelect.value;
+            
+            // Enable all options
+            for (let option of destSelect.options) {
+                option.disabled = false;
+            }
+            
+            // Disable the selected source station in destination dropdown
+            if (selectedSource) {
+                for (let option of destSelect.options) {
+                    if (option.value === selectedSource) {
+                        option.disabled = true;
+                        if (destSelect.value === selectedSource) {
+                            destSelect.value = '';
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
+
